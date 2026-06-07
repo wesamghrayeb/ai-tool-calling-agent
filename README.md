@@ -1,46 +1,38 @@
-\# ZioNet Homework 1 - Tool Calling
+# ZioNet Homework 1 — Tool Calling
 
+| Task | Folder | Stack |
+|------|--------|-------|
+| **Task 1** | [`ToolCallingDemo`](ToolCallingDemo/) | C# — manual loop + OpenAI Responses API |
+| **Task 2** | [`LangGraphToolCallingDemo`](LangGraphToolCallingDemo/) | Python — LangGraph agent |
 
+Both use the same mocked tools: `get_weather`, `calculator`, `get_current_time`.
 
-\## Task 1 - C#
+## Setup
 
-
-
-Folder: `ToolCallingDemo`
-
-
-
-Implements:
-
-\- Mocked tools:
-
-&#x20; - get\_weather(city)
-
-&#x20; - calculator(expr)
-
-&#x20; - get\_current\_time(timezone)
-
-\- Tool-calling loop
-
-\- Multiple sequential tool calls
-
-\- Structured JSON output schema
-
-\- Final response parsed into C# records
-
-\- Console logs for every iteration
-
-
-
-Run:
-
-
+1. Get an API key + billing at [platform.openai.com](https://platform.openai.com)
+2. Set the key:
 
 ```powershell
+$env:OPENAI_API_KEY="YOUR_API_KEY"
+```
 
+## Run
+
+**Task 1 (C#)**
+```powershell
 cd ToolCallingDemo
-
-$env:OPENAI\_API\_KEY="YOUR\_API\_KEY"
-
 dotnet run
+```
 
+**Task 2 (Python)**
+```powershell
+cd LangGraphToolCallingDemo
+pip install langgraph langchain-openai pydantic
+python main.py
+```
+
+## Tools used to build this
+
+- **OpenAI Platform** — API calls to `gpt-4o-mini` (same model family as ChatGPT)
+- **ChatGPT** — helped understand the Responses API, structured output, and debugging
+- **Cursor** — wrote/refactored code, explained the loop, fixed bugs (Agent + Ask mode)

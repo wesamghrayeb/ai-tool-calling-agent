@@ -1,44 +1,16 @@
-\# ToolCallingDemo
+# Task 1 — ToolCallingDemo (C#)
 
+Manual tool-calling loop using the OpenAI **Responses API** (`gpt-4o-mini`).
 
+**Features:** 3 mocked tools, sequential calls, structured JSON output, iteration logs.
 
-Homework Task 1 - Tool Calling Loop and Structured Output in C#.
-
-
-
-\## What this project does
-
-
-
-This project implements:
-
-
-
-\- 3 mocked tools:
-
-&#x20; - get\_weather(city)
-
-&#x20; - calculator(expr)
-
-&#x20; - get\_current\_time(timezone)
-
-\- A tool-calling loop
-
-\- Multiple sequential tool calls
-
-\- Structured final JSON output
-
-\- Console logging for every iteration
-
-
-
-\## How to run
-
-
+## Run
 
 ```powershell
-
-$env:OPENAI\_API\_KEY="YOUR\_API\_KEY"
-
+$env:OPENAI_API_KEY="YOUR_API_KEY"
 dotnet run
+```
 
+Optional: `$env:OPENAI_MODEL="gpt-4o-mini"`
+
+**Main file:** `Program.cs`

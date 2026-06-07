@@ -19,6 +19,12 @@ public record FinalResponse(
     double confidence
 );
 
+public record ModelFinalResponse(
+    string answer,
+    string summary,
+    double confidence
+);
+
 class Program
 {
     private static readonly HttpClient http = new HttpClient();
@@ -66,6 +72,7 @@ class Program
 
         JsonObject response = await CreateResponse(input);
 
+        List<ToolResult> toolResults = new List<ToolResult>();
         int iteration = 1;
 
         while (true)
@@ -109,6 +116,8 @@ class Program
 
                 Console.WriteLine($"Tool output: {toolOutputJson}");
 
+                toolResults.Add(new ToolResult(toolName, argumentsJson, toolOutputJson));
+
                 input.Add(new JsonObject
                 {
                     ["type"] = "function_call_output",
@@ -123,7 +132,7 @@ class Program
 
         string finalJsonText = ExtractOutputText(response);
 
-        FinalResponse? parsed = JsonSerializer.Deserialize<FinalResponse>(
+        ModelFinalResponse? parsed = JsonSerializer.Deserialize<ModelFinalResponse>(
             finalJsonText,
             JsonOptions
         );
@@ -133,7 +142,12 @@ class Program
             throw new Exception("Could not parse final structured response.");
         }
 
-        return parsed;
+        return new FinalResponse(
+            parsed.answer,
+            toolResults,
+            parsed.summary,
+            parsed.confidence
+        );
     }
 
     static async Task<JsonObject> CreateResponse(JsonArray input)
@@ -150,7 +164,7 @@ class Program
                 "Use the provided tools when needed. " +
                 "For this task, call tools sequentially and use only one tool call per assistant turn. " +
                 "First call get_weather, then calculator, then get_current_time when the user asks for all three. " +
-                "After all tool calls are completed, return only the final structured JSON response. " +
+                "After all tool calls are completed, return only the final structured JSON response with answer, summary, and confidence. " +
                 "Do not invent tool results.",
 
             ["input"] = input.DeepClone(),
@@ -288,42 +302,6 @@ class Program
                     {
                         ["type"] = "string"
                     },
-                    ["tool_results"] = new JsonObject
-                    {
-                        ["type"] = "array",
-                        ["items"] = new JsonObject
-                        {
-                            ["type"] = "object",
-                            ["additionalProperties"] = false,
-                            ["properties"] = new JsonObject
-                            {
-                                ["tool_name"] = new JsonObject
-                                {
-                                    ["type"] = "string",
-                                    ["enum"] = new JsonArray
-                                    {
-                                        "get_weather",
-                                        "calculator",
-                                        "get_current_time"
-                                    }
-                                },
-                                ["input_json"] = new JsonObject
-                                {
-                                    ["type"] = "string"
-                                },
-                                ["output_json"] = new JsonObject
-                                {
-                                    ["type"] = "string"
-                                }
-                            },
-                            ["required"] = new JsonArray
-                            {
-                                "tool_name",
-                                "input_json",
-                                "output_json"
-                            }
-                        }
-                    },
                     ["summary"] = new JsonObject
                     {
                         ["type"] = "string"
@@ -336,7 +314,6 @@ class Program
                 ["required"] = new JsonArray
                 {
                     "answer",
-                    "tool_results",
                     "summary",
                     "confidence"
                 }
